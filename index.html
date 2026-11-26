@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Canção das Estrelas e da Lua</title>
+  <style>
+    /* ===== Reset e base ===== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: #f0f0f0;
+      min-height: 100vh;
+      padding: 20px 10px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 20px;
+    }
+
+    header h1 {
+      font-size: clamp(1.6rem, 5vw, 2.5rem);
+      color: #e8d9ff;
+      text-shadow: 0 0 20px rgba(180, 150, 255, 0.8);
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+
+    header p {
+      font-style: italic;
+      color: #b8a9d9;
+      font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+    }
+
+    .scene {
+      width: 100%;
+      max-width: 900px;
+      margin-bottom: 50px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(200, 180, 255, 0.2);
+    }
+
+    .scene h2 {
+      text-align: center;
+      font-size: clamp(1.2rem, 3.5vw, 1.6rem);
+      color: #ffd9f0;
+      margin-bottom: 5px;
+      text-shadow: 0 0 12px rgba(255, 180, 220, 0.6);
+    }
+
+    .scene-desc {
+      text-align: center;
+      font-style: italic;
+      color: #a0a0c0;
+      font-size: clamp(0.85rem, 2.2vw, 1rem);
+      margin-bottom: 20px;
+      padding: 0 10px;
+    }
+
+    /* ===== Imagem ===== */
+    .scene-image {
+      width: 100%;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 25px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .scene-image img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* ===== Botão Ouvir ===== */
+    .listen-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 auto 25px;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-family: inherit;
+      font-weight: bold;
+      color: #1a1a2e;
+      background: linear-gradient(135deg, #e8d9ff, #b8a9d9);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(180, 150, 255, 0.5);
+    }
+
+    .listen-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(180, 150, 255, 0.8);
+    }
+
+    .listen-btn:active {
+      transform: translateY(0);
+    }
+
+    .listen-btn.speaking {
+      background: linear-gradient(135deg, #ffb8e0, #ff8ecb);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 4px 15px rgba(255, 140, 200, 0.6); }
+      50% { box-shadow: 0 4px 25px rgba(255, 140, 200, 1); }
+    }
+
+    /* ===== Balões de diálogo ===== */
+    .dialogue {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .dialogue.right {
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      flex-shrink: 0;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #1a1a2e;
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+    }
+
+    .avatar.lirael {
+      background: radial-gradient(circle, #b8d4ff, #7a9eff);
+      border: 2px solid #e8f0ff;
+    }
+
+    .avatar.kael {
+      background: radial-gradient(circle, #ffe7a0, #ffb84d);
+      border: 2px solid #fff5d9;
+    }
+
+    .bubble {
+      position: relative;
+      max-width: 75%;
+      padding: 14px 18px;
+      border-radius: 18px;
+      font-size: clamp(0.9rem, 2.4vw, 1.05rem);
+      line-height: 1.5;
+    }
+
+    .bubble::before {
+      content: '';
+      position: absolute;
+      top: 15px;
+      width: 0;
+      height: 0;
+      border: 10px solid transparent;
+    }
+
+    /* Balão da Lirael (esquerda) */
+    .dialogue.left .bubble {
+      background: linear-gradient(135deg, #c8d8ff, #a0b8ff);
+      color: #1a1a2e;
+      border-top-left-radius: 4px;
+    }
+
+    .dialogue.left .bubble::before {
+      left: -18px;
+      border-right-color: #c8d8ff;
+    }
+
+    /* Balão do Kael (direita) */
+    .dialogue.right .bubble {
+      background: linear-gradient(135deg, #ffe0a0, #ffc966);
+      color: #3a2a00;
+      border-top-right-radius: 4px;
+    }
+
+    .dialogue.right .bubble::before {
+      right: -18px;
+      border-left-color: #ffc966;
+    }
+
+    .speaker-name {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      opacity: 0.8;
+    }
+
+    /* ===== Cena final (sem imagem) ===== */
+    .scene-final .dialogue {
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    footer {
+      text-align: center;
+      color: #7a7a9a;
+      font-size: 0.8rem;
+      margin-top: 20px;
+      padding: 20px;
+    }
+
+    /* ===== Responsivo ===== */
+    @media (max-width: 480px) {
+      .scene { padding: 15px 12px; }
+      .avatar { width: 40px; height: 40px; font-size: 1.1rem; }
+      .bubble { max-width: 80%; padding: 12px 14px; }
+      .bubble::before { top: 12px; border-width: 8px; }
+      .dialogue.left .bubble::before { left: -14px; }
+      .dialogue.right .bubble::before { right: -14px; }
+      .listen-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>A Canção das Estrelas e da Lua</h1>
+    <p>Romance de Fantasia · Aquarela romântica suave</p>
+  </header>
+
+  <!-- ================= CENA 1 ================= -->
+  <section class="scene" id="cena1">
+    <h2>Cena 1 — O Encontro</h2>
+    <p class="scene-desc">
+      Aquarela suave, noite na floresta mágica. Lirael e Kael se encontram e se olham maravilhados.
+      Cores: azul prateado, lilás, branco brilhante.
+    </p>
+
+    <!-- Substitua o src abaixo pela sua imagem -->
+    <div class="scene-image">
+      <img
+        src="https://via.placeholder.com/900x500/1a1a2e/b8d4ff?text=O+Encontro"
+        alt="Lirael e Kael se encontram na floresta mágica"
+      />
+    </div>
+
+    <button class="listen-btn" data-scene="cena1" onclick="speakScene('cena1', this)">
+      <span>🔊</span> Ouvir
+    </button>
+
+    <div class="dialogue left">
+      <div class="avatar lirael" aria-hidden="true">L</div>
+      <div class="bubble">
+        <span class="speaker-name">Lirael</span>
+        Quem está aí? Sinto uma luz... como uma estrela caída entre as árvores.
+      </div>
+    </div>
+
+    <div class="dialogue right">
+      <div class="avatar kael" aria-hidden="true">K</div>
+      <div class="bubble">
+        <span class="speaker-name">Kael</span>
+        Sou Kael, vindo das estrelas. E você... parece feita de luar e prata.
+      </div>
+    </div>
+
+    <div class="dialogue left">
+      <div class="avatar lirael" aria-hidden="true">L</div>
+      <div class="bubble">
+        <span class="speaker-name">Lirael</span>
+        Eu sou Lirael, guardiã desta floresta. Nunca vi olhos dourados como os seus.
+      </div>
+    </div>
+
+    <div class="dialogue right">
+      <div class="avatar kael" aria-hidden="true">K</div>
+      <div class="bubble">
+        <span class="speaker-name">Kael</span>
+        E eu nunca vi olhos safira como os seus... O céu me trouxe até você.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    ✦ A Canção das Estrelas e da Lua ✦
+  </footer>
+
+  <script>
+    // ===== Dicionário de diálogos por cena =====
+    const scenes = {
+      cena1: [
+        "Lirael diz: Quem está aí? Sinto uma luz... como uma estrela caída entre as árvores.",
+        "Kael diz: Sou Kael, vindo das estrelas. E você... parece feita de luar e prata.",
+        "Lirael diz: Eu sou Lirael, guardiã desta floresta. Nunca vi olhos dourados como os seus.",
+        "Kael diz: E eu nunca vi olhos safira como os seus... O céu me trouxe até você."
+      ]
+      // Adicione novas cenas aqui, ex:
+      // cena2: [ "...", "..." ]
+    };
+
+    // ===== Variáveis de controle =====
+    let currentUtterance = null;
+    let isSpeaking = false;
+    let activeButton = null;
+
+    // ===== Função principal =====
+    function speakScene(sceneId, button) {
+      const synth = window.speechSynthesis;
+
+      // Se já está falando, para tudo
+      if (isSpeaking) {
+        synth.cancel();
+        isSpeaking = false;
+        if (activeButton) {
+          activeButton.classList.remove('speaking');
+          activeButton.innerHTML = '<span>🔊</span> Ouvir';
+        }
+        if (activeButton === button) {
+          activeButton = null;
+          return;
+        }
+      }
+
+      const lines = scenes[sceneId];
+      if (!lines || lines.length === 0) {
+        alert('Nenhum diálogo encontrado para esta cena.');
+        return;
+      }
+
+      // Marca o botão como ativo
+      activeButton = button;
+      button.classList.add('speaking');
+      button.innerHTML = '<span>⏹</span> Parar';
+      isSpeaking = true;
+
+      // Fila de falas encadeadas
+      let index = 0;
+
+      function speakNext() {
+        if (index >= lines.length) {
+          isSpeaking = false;
+          if (activeButton) {
+            activeButton.classList.remove('speaking');
+            activeButton.innerHTML = '<span>🔊</span> Ouvir';
+            activeButton = null;
+          }
+          return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(lines[index]);
+        utterance.lang = 'pt-BR';
+        utterance.rate = 0.95;
+        utterance.pitch = 1.05;
+
+        // Escolhe uma voz em português, se disponível
+        const voices = synth.getVoices();
+        const ptVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+        if (ptVoice) utterance.voice = ptVoice;
+
+        utterance.onend = () => {
+          index++;
+          // Pequena pausa entre falas
+          setTimeout(speakNext, 350);
+        };
+
+        utterance.onerror = () => {
+          isSpeaking = false;
+          if (activeButton) {
+            activeButton.classList.remove('speaking');
+            activeButton.innerHTML = '<span>🔊</span> Ouvir';
+            activeButton = null;
+          }
+        };
+
+        currentUtterance = utterance;
+        synth.speak(utterance);
+      }
+
+      speakNext();
+    }
+
+    // ===== Carrega vozes (necessário em alguns navegadores) =====
+    if (typeof speechSynthesis !== 'undefined') {
+      speechSynthesis.onvoiceschanged = () => {
+        // Apenas força o carregamento das vozes
+        speechSynthesis.getVoices();
+      };
+      // Chamada inicial
+      speechSynthesis.getVoices();
+    }
+
+    // ===== Cancela fala ao sair da página (boa prática) =====
+    window.addEventListener('beforeunload', () => {
+      if (typeof speechSynthesis !== 'undefined') {
+        speechSynthesis.cancel();
+      }
+    });
+  </script>
+</body>
+</html>
